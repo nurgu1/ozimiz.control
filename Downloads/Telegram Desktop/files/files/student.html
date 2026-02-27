@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPulse — Student Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Sans+3:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#faf8f4; --ivory:#f4f1eb; --warm:#ede9e0;
+  --navy:#1a2744; --navy-mid:#2c3e6b;
+  --teal:#1a7a6e; --teal-lt:#22a090; --teal-pale:rgba(26,122,110,.07);
+  --amber:#c97010; --amber-pale:rgba(201,112,16,.08);
+  --red:#b83232; --red-pale:rgba(184,50,50,.07);
+  --text:#1c1c2e; --text-mid:#4a4a68; --text-dim:#8a8aaa;
+  --border:#ddd9d0; --border-lt:#eae6de;
+  --shadow:0 1px 8px rgba(26,39,68,.07);
+  --shadow-md:0 4px 24px rgba(26,39,68,.11);
+  --shadow-lg:0 8px 48px rgba(26,39,68,.13);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Source Sans 3',sans-serif;background:var(--cream);color:var(--text);height:100vh;overflow:hidden;font-size:16px;-webkit-font-smoothing:antialiased}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(250,248,244,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;padding:0 1.75rem;gap:14px}
+.nav-logo{display:flex;align-items:center;gap:9px;text-decoration:none;flex-shrink:0}
+.logo-mark{width:30px;height:30px;background:var(--navy);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.logo-text{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--navy)}
+.logo-text em{color:var(--teal);font-style:normal}
+.nav-divider{width:1px;height:24px;background:var(--border);flex-shrink:0}
+.session-chip{font-size:.75rem;font-weight:600;color:var(--teal);background:rgba(26,122,110,.08);border:1px solid rgba(26,122,110,.2);border-radius:20px;padding:3px 12px;letter-spacing:.05em}
+.student-name{font-size:.88rem;font-weight:600;color:var(--text-mid)}
+.nav-spacer{flex:1}
+.conn-chip{display:flex;align-items:center;gap:5px;font-size:.75rem;color:var(--text-dim);font-weight:500}
+.conn-dot{width:7px;height:7px;border-radius:50%;background:var(--text-dim)}
+.conn-dot.teal{background:var(--teal);animation:blink 2s infinite}
+.conn-dot.amber{background:var(--amber)}
+.conn-dot.red{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* JOIN SCREEN */
+#joinScreen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;z-index:50;background:var(--cream)}
+.join-card{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);padding:2.5rem;max-width:440px;width:100%;animation:riseUp .45s ease both}
+@keyframes riseUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.join-brand{display:flex;align-items:center;gap:10px;margin-bottom:2rem}
+.join-brand-text{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--navy)}
+.join-brand-text em{color:var(--teal);font-style:normal}
+.join-title{font-family:'Playfair Display',serif;font-size:1.55rem;font-weight:900;color:var(--navy);margin-bottom:.4rem}
+.join-sub{font-size:.88rem;color:var(--text-mid);margin-bottom:1.75rem;line-height:1.65}
+.form-label{display:block;font-size:.78rem;font-weight:600;color:var(--text-mid);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.form-input{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:.92rem;outline:none;transition:border-color .18s;margin-bottom:1.1rem}
+.form-input:focus{border-color:var(--teal)}
+.form-input.mono{font-family:'JetBrains Mono',monospace;font-size:.95rem;letter-spacing:.12em;text-transform:uppercase}
+.join-btn{width:100%;padding:13px;background:var(--navy);border:none;border-radius:9px;color:#fff;font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .2s;box-shadow:0 2px 12px rgba(26,39,68,.28);margin-top:.5rem}
+.join-btn:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.err-msg{font-size:.8rem;color:var(--red);margin-top:.5rem;display:none}
+
+/* WORKSPACE */
+#workspace{display:none;padding-top:58px;height:100vh}
+.workspace-layout{display:grid;grid-template-columns:310px 1fr;height:calc(100vh - 58px)}
+
+/* LEFT PANEL */
+.left-panel{background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;box-shadow:2px 0 12px rgba(26,39,68,.05)}
+.lp-header{padding:1.2rem 1.4rem;border-bottom:1px solid var(--border-lt);flex-shrink:0}
+.lp-session{font-size:.68rem;font-weight:700;color:var(--teal);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.lp-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--navy);line-height:1.2}
+.lp-meta{font-size:.76rem;color:var(--text-dim);margin-top:3px}
+
+/* SCORE */
+.score-section{padding:1rem 1.4rem;border-bottom:1px solid var(--border-lt);flex-shrink:0}
+.score-lbl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:9px}
+.score-row{display:flex;align-items:center;gap:12px}
+.score-ring{width:52px;height:52px;position:relative;flex-shrink:0}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring-val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:.9rem;font-weight:900;color:var(--navy)}
+.score-details{flex:1}
+.score-status{font-size:.88rem;font-weight:700;color:var(--navy)}
+.score-detail{font-size:.72rem;color:var(--text-dim);margin-top:2px}
+
+/* TASK LIST */
+.task-scroll{flex:1;overflow-y:auto;padding:1rem 1.4rem}
+.task-scroll::-webkit-scrollbar{width:3px}
+.task-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.tasks-lbl{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:9px}
+.task-item{padding:11px 12px;border-radius:10px;border:1.5px solid var(--border-lt);margin-bottom:8px;cursor:pointer;transition:all .18s;background:transparent}
+.task-item:hover{border-color:var(--border);background:var(--cream)}
+.task-item.active{border-color:var(--teal);background:rgba(26,122,110,.05)}
+.task-item.done{opacity:.6}
+.ti-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.ti-num{font-size:.66rem;font-weight:700;color:var(--text-dim);letter-spacing:.05em}
+.ti-check{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.62rem;flex-shrink:0;transition:all .18s}
+.ti-check.done{background:var(--teal);border-color:var(--teal);color:#fff}
+.ti-name{font-size:.85rem;font-weight:700;color:var(--navy)}
+.ti-desc{font-size:.74rem;color:var(--text-mid);line-height:1.55;margin-top:3px}
+
+/* ACTIONS */
+.lp-actions{padding:1rem 1.4rem;border-top:1px solid var(--border-lt);flex-shrink:0;display:flex;flex-direction:column;gap:8px}
+.help-btn{width:100%;padding:10px;background:var(--amber-pale);border:1.5px solid rgba(201,112,16,.25);border-radius:9px;color:var(--amber);font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px}
+.help-btn:hover{background:rgba(201,112,16,.13)}
+.submit-btn{width:100%;padding:10px;background:var(--teal);border:none;border-radius:9px;color:#fff;font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:all .2s;box-shadow:0 2px 10px rgba(26,122,110,.28)}
+.submit-btn:hover{background:var(--teal-lt);transform:translateY(-1px);box-shadow:0 4px 18px rgba(26,122,110,.32)}
+.submit-btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+
+/* EDITOR */
+.editor-area{display:flex;flex-direction:column;overflow:hidden;background:var(--cream)}
+.editor-topbar{display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;height:44px;border-bottom:1px solid var(--border);background:var(--ivory);flex-shrink:0}
+.editor-tabs{display:flex;gap:2px}
+.etab{padding:5px 14px;border-radius:7px;font-size:.78rem;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-dim);font-family:'Source Sans 3',sans-serif;transition:all .15s}
+.etab.active{background:#fff;color:var(--navy);box-shadow:var(--shadow)}
+.indicators{display:flex;gap:12px;align-items:center}
+.ind{display:flex;align-items:center;gap:5px;font-size:.72rem;color:var(--text-dim);font-weight:500}
+.ind-dot{width:6px;height:6px;border-radius:50%}
+.ind-dot.teal{background:var(--teal);animation:blink 2s infinite}
+.ind-dot.amber{background:var(--amber)}
+
+.code-area-wrap{flex:1;display:flex;overflow:hidden;background:#fff}
+.line-nums{padding:1rem 12px 1rem 14px;background:var(--ivory);border-right:1px solid var(--border-lt);min-width:48px;overflow:hidden;flex-shrink:0}
+.ln{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text-dim);line-height:1.62;height:1.62em;text-align:right;user-select:none;opacity:.55}
+.code-ta{flex:1;resize:none;border:none;outline:none;background:transparent;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--text);line-height:1.62;padding:1rem 1.25rem;overflow-y:auto;tab-size:2;caret-color:var(--teal)}
+.code-ta::-webkit-scrollbar{width:4px}
+.code-ta::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.status-bar{flex-shrink:0;display:flex;align-items:center;gap:1rem;padding:5px 1.25rem;border-top:1px solid var(--border-lt);background:var(--ivory);font-size:.7rem;color:var(--text-dim);font-weight:500}
+.sb-item{display:flex;align-items:center;gap:5px}
+.sb-dot{width:5px;height:5px;border-radius:50%}
+.sb-dot.teal{background:var(--teal);animation:blink 2s infinite}
+.sb-sep{opacity:.25;font-size:.8rem}
+
+/* HINT TOAST */
+.hint-toast{position:fixed;bottom:1.75rem;right:1.75rem;background:#fff;border:1.5px solid rgba(26,122,110,.3);border-radius:14px;padding:1.1rem 1.3rem;max-width:360px;z-index:200;box-shadow:var(--shadow-lg);display:none}
+.hint-toast.show{display:block;animation:riseUp .38s cubic-bezier(.34,1.5,.64,1) both}
+.ht-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.ht-icon{display:flex;align-items:center}
+.ht-title{font-size:.85rem;font-weight:700;color:var(--teal)}
+.ht-level{font-size:.68rem;font-weight:600;color:var(--text-dim);margin-left:auto;text-transform:uppercase;letter-spacing:.06em}
+.ht-body{font-size:.82rem;color:var(--text-mid);line-height:1.68}
+.ht-body code{color:var(--teal);font-family:'JetBrains Mono',monospace;background:rgba(26,122,110,.08);padding:1px 5px;border-radius:4px;font-size:.78rem}
+.ht-close{position:absolute;top:9px;right:12px;background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:1.1rem;line-height:1;transition:color .15s}
+.ht-close:hover{color:var(--text)}
+.ht-more{margin-top:10px;padding:7px 16px;background:rgba(26,122,110,.08);border:1px solid rgba(26,122,110,.2);border-radius:7px;color:var(--teal);font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:.78rem;cursor:pointer;transition:all .18s}
+.ht-more:hover{background:rgba(26,122,110,.14)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:300;background:rgba(26,27,46,.5);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:2rem}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border:1px solid var(--border);border-radius:16px;padding:2rem;max-width:460px;width:100%;box-shadow:var(--shadow-lg);animation:riseUp .3s ease}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--navy);margin-bottom:.4rem}
+.modal-sub{font-size:.85rem;color:var(--text-mid);margin-bottom:1.4rem;line-height:1.65}
+.modal-ta{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:9px;padding:11px 13px;color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:.88rem;resize:none;outline:none;transition:border-color .18s;margin-bottom:1.1rem}
+.modal-ta:focus{border-color:var(--teal)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+.modal-cancel{padding:9px 20px;background:transparent;border:1.5px solid var(--border);border-radius:8px;color:var(--text-mid);cursor:pointer;font-family:'Source Sans 3',sans-serif;font-weight:600;font-size:.85rem;transition:all .15s}
+.modal-cancel:hover{border-color:var(--navy);color:var(--navy)}
+.modal-submit{padding:9px 22px;background:var(--teal);border:none;border-radius:8px;color:#fff;cursor:pointer;font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:.85rem;transition:all .18s}
+.modal-submit:hover{background:var(--teal-lt)}
+
+/* SUCCESS OVERLAY */
+.success-overlay{position:fixed;inset:0;z-index:400;background:rgba(250,248,244,.95);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center}
+.success-overlay.show{display:flex}
+.success-card{text-align:center;animation:riseUp .4s ease}
+.success-icon{margin-bottom:1rem;display:flex;justify-content:center}
+.success-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--teal);margin-bottom:.5rem}
+.success-sub{font-size:.92rem;color:var(--text-mid)}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-mark"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+    <span class="logo-text">Edu<em>Pulse</em></span>
+  </a>
+  <div class="nav-divider"></div>
+  <div class="session-chip" id="navSession" style="display:none">—</div>
+  <div class="student-name" id="navName"></div>
+  <div class="nav-spacer"></div>
+  <div class="conn-chip">
+    <div class="conn-dot" id="connDot"></div>
+    <span id="connLabel">Not connected</span>
+  </div>
+</nav>
+
+<!-- JOIN SCREEN -->
+<div id="joinScreen">
+  <div class="join-card">
+    <div class="join-brand">
+      <div class="logo-mark"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <span class="join-brand-text">Edu<em>Pulse</em></span>
+    </div>
+    <div class="join-title">Join Lab Session</div>
+    <div class="join-sub">Enter the Session ID your teacher shared and your name to access the workspace.</div>
+    <label class="form-label">Session ID</label>
+    <input class="form-input mono" id="inputSessionId" placeholder="EP-XXXX" maxlength="7" oninput="this.value=this.value.toUpperCase()" />
+    <label class="form-label">Your Name</label>
+    <input class="form-input" id="inputName" placeholder="e.g. Anna Kim" />
+    <div class="err-msg" id="errMsg">Please complete both fields.</div>
+    <div id="joinError" style="display:none;color:var(--red);font-size:.83rem;margin-bottom:.5rem;font-weight:600"></div>
+    <button class="join-btn" onclick="joinSession()">Join Session →</button>
+  </div>
+</div>
+
+<!-- WORKSPACE -->
+<div id="workspace">
+  <div class="workspace-layout">
+
+    <!-- LEFT PANEL -->
+    <div class="left-panel">
+      <div class="lp-header">
+        <div class="lp-session" id="lpSession">SESSION —</div>
+        <div class="lp-title">Python Fundamentals Lab</div>
+        <div class="lp-meta" id="lpMeta">CS101</div>
+      </div>
+
+      <div class="score-section">
+        <div class="score-lbl">Your Understanding Score</div>
+        <div class="score-row">
+          <div class="score-ring">
+            <svg width="52" height="52" viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="22" fill="none" stroke="var(--border)" stroke-width="4"/>
+              <circle id="scoreArc" cx="26" cy="26" r="22" fill="none" stroke="var(--teal)" stroke-width="4"
+                stroke-dasharray="138.2" stroke-dashoffset="138.2" stroke-linecap="round"
+                style="transition:stroke-dashoffset 1s ease,stroke 1s ease"/>
+            </svg>
+            <div class="score-ring-val" id="scoreVal">0</div>
+          </div>
+          <div>
+            <div class="score-status" id="scoreStatus">—</div>
+            <div class="score-detail" id="scoreDetail">Waiting to begin…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-scroll">
+        <div class="tasks-lbl">Tasks</div>
+        <div id="taskList"></div>
+      </div>
+
+      <div class="lp-actions">
+        <button class="help-btn" onclick="openConfused()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="3"/></svg> I'm Confused — Get a Hint</button>
+        <button class="submit-btn" id="submitBtn" onclick="submitTask()">Submit Current Task</button>
+      </div>
+    </div>
+
+    <!-- EDITOR -->
+    <div class="editor-area">
+      <div class="editor-topbar">
+        <div class="editor-tabs">
+          <button class="etab active">solution.py</button>
+          <button class="etab">notes.md</button>
+        </div>
+        <div class="indicators">
+          <div class="ind"><div class="ind-dot teal" id="trackDot"></div><span id="trackLabel">Tracking active</span></div>
+          <div class="ind" id="typingInd" style="color:var(--text-dim)">Idle</div>
+        </div>
+      </div>
+      <div class="code-area-wrap">
+        <div class="line-nums" id="lineNums"></div>
+        <textarea class="code-ta" id="codeArea" spellcheck="false"
+          onkeyup="onKey()"
+          onpaste="onPaste(event)"
+          oninput="updateLineNums()"></textarea>
+      </div>
+      <div class="status-bar">
+        <div class="sb-item"><div class="sb-dot" id="sbDot"></div><span id="sbConn">Not connected</span></div>
+        <span class="sb-sep">|</span>
+        <div class="sb-item" id="sbIdle">Idle: 0s</div>
+        <span class="sb-sep">|</span>
+        <div class="sb-item" id="sbPaste">Pastes: 0</div>
+        <span class="sb-sep">|</span>
+        <div class="sb-item" id="sbKeys">Keystrokes: 0</div>
+        <span class="sb-sep">|</span>
+        <div class="sb-item">Python 3.11</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEACHER MESSAGE BANNER -->
+<div id="teacherMsg" style="display:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:9px;font-size:.88rem;font-weight:500;z-index:300;box-shadow:0 4px 20px rgba(0,0,0,.25)"></div>
+<!-- PASTE WARNING -->
+<div id="pasteWarning" style="display:none;position:fixed;bottom:6rem;right:1.75rem;background:var(--red-pale);border:1.5px solid rgba(184,50,50,.3);border-radius:10px;padding:.8rem 1rem;font-size:.8rem;color:var(--red);font-weight:600;z-index:201;gap:8px;align-items:center">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+  <span></span>
+  <button onclick="document.getElementById('pasteWarning').style.display='none'" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:1rem;line-height:1;padding:0 0 0 4px">×</button>
+</div>
+<!-- HINT TOAST -->
+<div class="hint-toast" id="hintToast">
+  <button class="ht-close" onclick="closeHint()">×</button>
+  <div class="ht-head">
+    <span class="ht-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a7a6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="3"/></svg></span>
+    <span class="ht-title">AI Hint</span>
+    <span class="ht-level" id="htLevel">Level 1</span>
+  </div>
+  <div style="font-size:.72rem;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem" id="htLevel">Hint</div>
+  <div class="ht-body" id="htBody">—</div>
+  <button class="ht-more" id="htMore" onclick="requestNextHint()">Still stuck? Get a deeper hint →</button>
+</div>
+
+<!-- CONFUSED MODAL -->
+<div class="modal-overlay" id="confusedModal">
+  <div class="modal">
+    <div class="modal-title">What's confusing you?</div>
+    <div class="modal-sub">Describe what you're stuck on. The AI will give you a personalised hint — not the full answer, just the right nudge to get you moving again.</div>
+    <textarea class="modal-ta" id="confusedText" rows="4" placeholder="e.g. I don't understand why my recursion never stops running…"></textarea>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeConfused()">Cancel</button>
+      <button class="modal-submit" onclick="submitConfused()">Get Hint →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1a7a6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg></div>
+    <div class="success-title" id="successTitle">Task Submitted!</div>
+    <div class="success-sub" id="successSub">Moving to the next task…</div>
+  </div>
+</div>
+
+
+</body>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+// EduPulse Student Workspace — Real Backend Integration
+// ─────────────────────────────────────────────────────────────────────────────
+const API = '';
+
+let worker = null, sessionId = null, studentId = null, studentName = null;
+
+// Telemetry state
+let keystrokeCount = 0, pasteCount = 0, idleSeconds = 0, errorCount = 0, hintLevel = 0;
+let lastKeystroke  = Date.now();
+let completedTasks = new Set();
+let currentTask    = 1;
+const TOTAL_TASKS  = 4;
+
+// ── TASKS ─────────────────────────────────────────────────────────────────────
+const tasks = [
+  { id:1, name:'Reverse a String',
+    desc:'Write <code>reverse_string(s)</code> that returns the reversed string without using slicing (<code>[::-1]</code>).',
+    starter:`# Task 01: Reverse a String\n# Write reverse_string(s) without using slicing.\n\ndef reverse_string(s):\n    result = ""\n    # Your code here\n    return result\n\nprint(reverse_string("hello"))  # → "olleh"` },
+  { id:2, name:'FizzBuzz',
+    desc:'Print numbers 1–50. Multiples of 3 → <code>"Fizz"</code>, multiples of 5 → <code>"Buzz"</code>, both → <code>"FizzBuzz"</code>.',
+    starter:`# Task 02: FizzBuzz\n# Print numbers 1–50 with FizzBuzz rules.\n\nfor i in range(1, 51):\n    # Your code here\n    pass` },
+  { id:3, name:'Recursive Factorial',
+    desc:'Implement <code>factorial(n)</code> using recursion. <code>factorial(0)</code> = 1.',
+    starter:`# Task 03: Recursive Factorial\n# Implement factorial(n) using recursion.\n\ndef factorial(n):\n    # Your code here\n    pass\n\nprint(factorial(5))  # → 120` },
+  { id:4, name:'List Flattener',
+    desc:'Flatten a nested list of arbitrary depth into a single list.',
+    starter:`# Task 04: List Flattener\n# Flatten a nested list of arbitrary depth.\n\ndef flatten(lst):\n    # Your code here\n    pass\n\nprint(flatten([1, [2, [3, 4]], 5]))  # → [1, 2, 3, 4, 5]` },
+];
+
+// ── JOIN ──────────────────────────────────────────────────────────────────────
+async function joinSession() {
+  const sid   = (document.getElementById('sessionInput').value || '').trim().toUpperCase();
+  const name  = (document.getElementById('nameInput').value    || '').trim();
+  if (!sid || !name) { alert('Please enter both a Session ID and your name.'); return; }
+
+  // Generate a stable student ID from name+sessionId (deterministic per student)
+  studentId   = 'stu-' + btoa(name + sid).replace(/[^a-zA-Z0-9]/g,'').slice(0,16);
+  studentName = name;
+  sessionId   = sid;
+
+  try {
+    const res  = await fetch(`${API}/api/sessions/${sid}/join`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ studentId, name, color: '#1a7a6e' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Session not found');
+
+    showWorkspace(name, sid);
+    initWorker(sid);
+  } catch(e) {
+    document.getElementById('joinError').textContent = e.message;
+    document.getElementById('joinError').style.display = 'block';
+  }
+}
+
+function showWorkspace(name, sid) {
+  document.getElementById('joinPanel').style.display  = 'none';
+  document.getElementById('workspace').style.display  = 'grid';
+  document.getElementById('navSession').style.display = 'block';
+  document.getElementById('navSession').textContent   = sid;
+  document.getElementById('lpMeta').textContent       = name + ' · ' + sid;
+  loadTask(1);
+  renderTaskList();
+  startIdleTimer();
+}
+
+// ── WEBSOCKET via SharedWorker ────────────────────────────────────────────────
+function initWorker(sid) {
+  if (!window.SharedWorker) { console.warn('No SharedWorker support'); return; }
+  worker = new SharedWorker('worker.js');
+  worker.port.start();
+  worker.port.onmessage = e => handleMsg(e.data);
+  worker.port.postMessage({ type: 'STUDENT_JOIN', sessionId: sid, studentId, name: studentName, color: '#1a7a6e' });
+}
+
+function handleMsg(msg) {
+  if (!msg || !msg.type) return;
+
+  if (msg.type === 'HINT') {
+    showHint(msg.hint, msg.level);
+    hintLevel = msg.level;
+  }
+  if (msg.type === 'SCORE_UPDATE') {
+    updateScore(msg.understanding, msg.status);
+  }
+  if (msg.type === 'TEACHER_MSG') {
+    showTeacherMsg(msg.text);
+  }
+  if (msg.type === 'HINT_COOLDOWN') {
+    const btn = document.getElementById('confusedBtn');
+    if (btn) { btn.disabled = true; btn.textContent = `Wait ${msg.wait}s…`; setTimeout(()=>{btn.disabled=false;btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="3"/></svg> I\'m Confused — Get a Hint';},msg.wait*1000); }
+  }
+  if (msg.type === 'SESSION_ENDED') {
+    document.getElementById('editor').disabled = true;
+    alert('The teacher has ended this session. Thank you for participating!');
+  }
+  if (msg.type === 'ERROR') {
+    document.getElementById('joinError').textContent = msg.msg;
+    document.getElementById('joinError').style.display = 'block';
+  }
+}
+
+// ── IDLE TIMER & TELEMETRY ────────────────────────────────────────────────────
+function startIdleTimer() {
+  setInterval(() => {
+    const now = Date.now();
+    idleSeconds = Math.floor((now - lastKeystroke) / 1000);
+    sendTelemetry();
+    updateScore(null, null); // refresh local display
+  }, 5000);
+}
+
+function sendTelemetry(extra = {}) {
+  if (!worker || !sessionId) return;
+  const progress = Math.round((completedTasks.size / TOTAL_TASKS) * 100);
+  worker.port.postMessage({
+    type: 'TELEMETRY', sessionId, studentId,
+    keystrokeCount, pasteCount, idleSeconds, errorCount,
+    tasksCompleted: completedTasks.size, progress, ...extra,
+  });
+}
+
+// ── TASK MANAGEMENT ───────────────────────────────────────────────────────────
+function loadTask(id) {
+  currentTask = id;
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  document.getElementById('taskTitle').textContent   = `Task ${String(id).padStart(2,'0')}: ${t.name}`;
+  document.getElementById('taskDesc').innerHTML      = t.desc;
+  document.getElementById('editor').value            = completedTasks.has(id) ? '# ✓ Task submitted\n' : t.starter;
+  document.getElementById('editor').disabled         = completedTasks.has(id);
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = completedTasks.has(id) ? '✓ Submitted' : `Submit Task ${String(id).padStart(2,'0')}`;
+  btn.disabled = completedTasks.has(id);
+  hintLevel = 0;
+  closeHint();
+}
+
+function renderTaskList() {
+  document.getElementById('taskList').innerHTML = tasks.map(t => `
+    <div class="task-item${t.id===currentTask?' active':''}" onclick="selectTask(${t.id})">
+      <div class="ti-check${completedTasks.has(t.id)?' done':''}">
+        ${completedTasks.has(t.id) ? '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+      </div>
+      <div class="ti-name">${t.name}</div>
+    </div>`).join('');
+}
+
+function selectTask(id) {
+  if (id === currentTask) return;
+  currentTask = id;
+  loadTask(id);
+  renderTaskList();
+  hintLevel = 0;
+  closeHint();
+}
+
+function submitTask() {
+  if (completedTasks.has(currentTask)) return;
+  completedTasks.add(currentTask);
+  renderTaskList();
+
+  const progress = Math.round((completedTasks.size / TOTAL_TASKS) * 100);
+  if (worker) {
+    worker.port.postMessage({
+      type:'TASK_COMPLETE', sessionId, studentId,
+      taskId: currentTask, tasksCompleted: completedTasks.size, progress,
+    });
+  }
+  updateScoreLocal();
+  loadTask(currentTask);
+
+  // Show success flash
+  const btn = document.getElementById('submitBtn');
+  btn.style.background = 'var(--teal)';
+  btn.style.color = '#fff';
+  setTimeout(() => { btn.style.background=''; btn.style.color=''; }, 1000);
+
+  // Auto-advance to next incomplete task
+  const next = tasks.find(t => !completedTasks.has(t.id));
+  if (next) setTimeout(() => selectTask(next.id), 800);
+}
+
+// ── SCORE ─────────────────────────────────────────────────────────────────────
+function updateScore(understanding, status) {
+  // Use server score if provided, else compute locally for instant feedback
+  const score = understanding !== null ? understanding : computeLocalScore();
+  const st    = status || (score >= 65 ? 'on_track' : score >= 35 ? 'struggling' : 'critical');
+  const label = st === 'on_track' ? 'On Track' : st === 'struggling' ? 'Struggling' : 'Needs Help';
+  const color = st === 'on_track' ? 'var(--teal)' : st === 'struggling' ? 'var(--amber)' : 'var(--red)';
+
+  const el = document.getElementById('scoreValue');
+  if (el) { el.textContent = Math.round(score); el.style.color = color; }
+  const sl = document.getElementById('scoreStatus');
+  if (sl) { sl.textContent = label; sl.style.color = color; }
+  const sd = document.getElementById('scoreDetail');
+  if (sd) sd.textContent = `${completedTasks.size} done · ${hintLevel} hint${hintLevel!==1?'s':''} used`;
+}
+
+function updateScoreLocal() { updateScore(computeLocalScore(), null); }
+
+function computeLocalScore() {
+  const progress = completedTasks.size / TOTAL_TASKS;
+  const accuracy = Math.max(0, 1 - errorCount * 0.08);
+  const hintPen  = Math.min(1, hintLevel * 0.15);
+  const idlePen  = Math.min(1, idleSeconds / 300);
+  return Math.round(Math.max(0, Math.min(100, (progress*.4 + accuracy*.3 - hintPen*.2 - idlePen*.1)*100)));
+}
+
+// ── KEY / PASTE ───────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const editor = document.getElementById('editor');
+  if (!editor) return;
+
+  editor.addEventListener('keyup', () => {
+    keystrokeCount++;
+    lastKeystroke = Date.now();
+    idleSeconds   = 0;
+  });
+
+  editor.addEventListener('paste', e => {
+    const text  = (e.clipboardData || window.clipboardData).getData('text');
+    const chars = text.length;
+    pasteCount++;
+    lastKeystroke = Date.now();
+    if (worker && sessionId) {
+      worker.port.postMessage({ type:'PASTE', sessionId, studentId, chars });
+    }
+    if (chars > 120) {
+      showPasteWarning(chars);
+    }
+  });
+});
+
+function showPasteWarning(chars) {
+  const el = document.getElementById('pasteWarning');
+  if (el) { el.style.display='flex'; el.querySelector('span').textContent=`Large paste (${chars} chars) detected and reported.`; }
+}
+
+// ── HINTS ─────────────────────────────────────────────────────────────────────
+function showHint(text, level) {
+  const levels = ['Concept Hint', 'Structural Hint', 'Partial Solution'];
+  document.getElementById('htLevel').textContent = levels[Math.min(level, 2)];
+  document.getElementById('htBody').textContent  = text;
+  document.getElementById('hintToast').classList.add('show');
+}
+
+function closeHint() { document.getElementById('hintToast').classList.remove('show'); }
+
+function requestNextHint() {
+  openConfused(true);
+}
+
+function openConfused(skipModal) {
+  if (skipModal) {
+    submitConfused();
+    return;
+  }
+  document.getElementById('confusedModal').classList.add('show');
+  document.getElementById('confusedText').focus();
+}
+
+function closeConfused() { document.getElementById('confusedModal').classList.remove('show'); }
+
+function submitConfused() {
+  const text = (document.getElementById('confusedText')?.value || '').trim();
+  closeConfused();
+  if (!worker) return;
+  worker.port.postMessage({ type:'HINT_REQUEST', sessionId, studentId, taskId: currentTask, frustrationText: text });
+  if (text) worker.port.postMessage({ type:'CONFUSION_REPORT', sessionId, studentId, text });
+}
+
+// ── TEACHER MESSAGE ───────────────────────────────────────────────────────────
+function showTeacherMsg(text) {
+  const el = document.getElementById('teacherMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.style.display = 'block';
+  setTimeout(() => { el.style.display='none'; }, 8000);
+}
+</script>
+</body>
+</html>
